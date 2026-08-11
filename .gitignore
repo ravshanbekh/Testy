@@ -1,0 +1,32 @@
+# ─── .NET ─────────────────────────────────────────────────────────────────────
+**/bin/
+**/obj/
+*.user
+*.suo
+.vs/
+*.ncrunch*
+
+# ─── Node / React ─────────────────────────────────────────────────────────────
+TestPlatform.Client/node_modules/
+TestPlatform.Client/dist/
+TestPlatform.Client/.env
+TestPlatform.Client/.env.production
+
+# ─── Environment / Secrets (NEVER commit!) ────────────────────────────────────
+.env
+# Do NOT add .env.example - it's safe to commit as a template
+
+# ─── Docker volumes ───────────────────────────────────────────────────────────
+postgres_data/
+
+# ─── OS & Editor ──────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/settings.json
+
+# ─── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+logs/
