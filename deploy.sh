@@ -56,5 +56,14 @@ docker compose ps
 
 echo ""
 log "✅ Deployment muvaffaqiyatli yakunlandi!"
-echo -e "   Frontend: ${GREEN}http://$(curl -s ifconfig.me)${NC}"
-echo -e "   API docs: ${GREEN}http://$(curl -s ifconfig.me)/scalar/v1${NC}"
+PORT=$(grep FRONTEND_PORT .env 2>/dev/null | cut -d '=' -f2 || echo "8085")
+PORT_SUFFIX=""
+if [ "$PORT" != "80" ]; then
+    PORT_SUFFIX=":$PORT"
+fi
+
+IP=$(curl -4 -s ifconfig.me || curl -s ifconfig.me)
+echo -e "   Frontend: ${GREEN}http://${IP}${PORT_SUFFIX}${NC}"
+echo -e "   API docs: ${GREEN}http://${IP}${PORT_SUFFIX}/scalar/v1${NC}"
+
+

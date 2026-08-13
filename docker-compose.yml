@@ -9,7 +9,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - testplatform_postgres_data:/var/lib/postgresql/data
     networks:
       - testplatform_net
     healthcheck:
@@ -50,16 +50,17 @@ services:
     container_name: testplatform_frontend
     restart: unless-stopped
     ports:
-      - "80:80"
+      - "${FRONTEND_PORT:-8085}:80"
     depends_on:
       - backend
     networks:
       - testplatform_net
 
 volumes:
-  postgres_data:
-    driver: local
+  testplatform_postgres_data:
+    name: testplatform_postgres_data
 
 networks:
   testplatform_net:
     driver: bridge
+
