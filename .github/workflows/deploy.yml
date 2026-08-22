@@ -1,0 +1,84 @@
+name: CI/CD Deploy to Contabo VPS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  # ─── 1. Build va Testlarni tekshirish ──────────────────────────────────────
+  build-and-verify:
+    name: Build & Verify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: 'TestPlatform.Client/package-lock.json'
+
+      - name: Restore .NET dependencies
+        run: dotnet restore TestPlatform.slnx
+
+      - name: Build .NET Backend
+        run: dotnet build TestPlatform.slnx -c Release --no-restore
+
+      - name: Install Frontend dependencies
+        working-directory: ./TestPlatform.Client
+        run: npm ci
+
+      - name: Build Frontend
+        working-directory: ./TestPlatform.Client
+        run: npm run build
+
+  # ─── 2. Contabo VPS ga avtomatik Deploy ────────────────────────────────────
+  deploy:
+    name: Deploy to Contabo VPS
+    runs-on: ubuntu-latest
+    needs: build-and-verify
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: SSH orqali Contabo VPS ga deploy qilish
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script_stop: true
+          script: |
+            echo "🚀 [CI/CD] Yangi versiya serverga yuklanmoqda..."
+            
+            # Loyiha papkasini topish (masalan ~/Testy yoki /root/TestPlatform)
+            if [ -d "$HOME/Testy" ]; then
+              cd "$HOME/Testy"
+            elif [ -d "$HOME/TestPlatform" ]; then
+              cd "$HOME/TestPlatform"
+            else
+              cd "$(find /root -maxdepth 2 -name "docker-compose.yml" -exec dirname {} \; | head -n 1)"
+            fi
+
+            echo "📁 Loyiha papkasi: $(pwd)"
+
+            # Git orqali eng so'nggi kodni olish
+            git fetch origin main
+            git reset --hard origin/main
+
+            # Skriptlarga ruxsat berish
+            chmod +x deploy.sh scripts/*.sh 2>/dev/null || chmod +x deploy.sh
+
+            # Deploy skriptini ishga tushirish
+            ./deploy.sh

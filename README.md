@@ -151,3 +151,46 @@ docker compose logs frontend
 docker compose build --no-cache
 docker compose up -d
 ```
+
+---
+
+## 💾 PostgreSQL Backup & Restore (Zaxiralash va Tiklash)
+
+Loyihada PostgreSQL ma'lumotlar bazasi bilan xavfsiz ishlash uchun maxsus skriptlar mavjud:
+
+### 1. Zaxira nusxa olish (Backup):
+```bash
+./scripts/backup.sh
+```
+* Baza avtomatik `backups/db_backup_YYYY-MM-DD_HH-MM-SS.sql.gz` fayliga siqib saqlanadi.
+* 7 kundan oshgan eski backuplar server xotirasini tejash uchun avtomatik tozalanadi.
+
+### 2. Zaxira nusxani qayta tiklash (Restore):
+```bash
+# Mavjud backuplar ro'yxatidan tanlab tiklash:
+./scripts/restore.sh
+
+# Yoki aniq bitta faylni ko'rsatib tiklash:
+./scripts/restore.sh backups/db_backup_2026-08-22_16-00-00.sql.gz
+```
+
+### 3. Avtomatik har kungi Backup (Cron orqali):
+Serverda har kuni tungi soat 03:00 da avtomatik backup olish uchun `crontab -e` ga quyidagi qatorni qo'shing:
+```bash
+0 3 * * * /root/Testy/scripts/backup.sh >> /root/Testy/logs/backup.log 2>&1
+```
+
+---
+
+## ⚡ GitHub Actions CI/CD (Avtomatik Deploy)
+
+Har safar `main` branch-ga `git push` qilganingizda kod avtomatik tekshirilib, Contabo VPS serveringizga deploy bo'ladi.
+
+### Sozlash:
+1. GitHub-da reponing **Settings** -> **Secrets and variables** -> **Actions** bo'limiga kiring.
+2. **New repository secret** tugmasini bosib quyidagi secret-larni qo'shing:
+   - `SSH_HOST`: Contabo VPS IP manzili (masalan: `169.58.161.223`)
+   - `SSH_USER`: SSH foydalanuvchi nomi (`root`)
+   - `SSH_PASSWORD`: Serveringiz paroli *(yoki `SSH_KEY` orqali private key)*
+   - `SSH_PORT`: `22` (standart)
+

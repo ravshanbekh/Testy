@@ -16,8 +16,11 @@ TestPlatform.Client/.env.production
 .env
 # Do NOT add .env.example - it's safe to commit as a template
 
-# ─── Docker volumes ───────────────────────────────────────────────────────────
+# ─── Docker volumes & Backups ───────────────────────────────────────────────
 postgres_data/
+backups/
+*.sql.gz
+
 
 # ─── OS & Editor ──────────────────────────────────────────────────────────────
 .DS_Store
