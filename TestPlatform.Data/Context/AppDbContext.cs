@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using TestPlatform.Domain.Configuration;
 using TestPlatform.Domain.Entities;
 
@@ -14,10 +14,32 @@ public class AppDbContext : DbContext
     public DbSet<AnswerOption> AnswerOptions => Set<AnswerOption>();
     public DbSet<TestAttempt> TestAttempts => Set<TestAttempt>();
     public DbSet<StudentAnswer> StudentAnswers => Set<StudentAnswer>();
+    public DbSet<User> Users => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // User
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.Username)
+            .IsUnique();
+        modelBuilder.Entity<User>()
+            .Property(u => u.FullName)
+            .HasMaxLength(150)
+            .IsRequired();
+        modelBuilder.Entity<User>()
+            .Property(u => u.Username)
+            .HasMaxLength(100)
+            .IsRequired();
+        modelBuilder.Entity<User>()
+            .Property(u => u.PasswordHash)
+            .IsRequired();
+        modelBuilder.Entity<User>()
+            .Property(u => u.Role)
+            .HasMaxLength(50)
+            .HasDefaultValue("Student");
+
 
         // Subject
         modelBuilder.Entity<Subject>()

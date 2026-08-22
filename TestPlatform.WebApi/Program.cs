@@ -27,6 +27,32 @@ public partial class Program
         builder.Services.AddScoped<ITestService, TestService>();
         builder.Services.AddScoped<IQuestionService, QuestionService>();
         builder.Services.AddScoped<IAttemptService, AttemptService>();
+        builder.Services.AddScoped<IAuthService, AuthService>();
+
+        // JWT Authentication
+        var jwtKey = builder.Configuration["Jwt:Key"] ?? "TestPlatform_Super_Secret_Security_Key_2026_!@#$%^";
+        builder.Services.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme = Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme;
+            options.DefaultChallengeScheme = Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme;
+        })
+        .AddJwtBearer(options =>
+        {
+            options.RequireHttpsMetadata = false;
+            options.SaveToken = true;
+            options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(jwtKey)),
+                ValidateIssuer = true,
+                ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "TestPlatform",
+                ValidateAudience = true,
+                ValidAudience = builder.Configuration["Jwt:Audience"] ?? "TestPlatformClient",
+                ClockSkew = TimeSpan.Zero
+            };
+        });
+
+        builder.Services.AddAuthorization();
 
         // Custom Validation Formatter
         builder.Services.AddControllers()
@@ -64,6 +90,19 @@ public partial class Program
         {
             var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             dbContext.Database.EnsureCreated();
+
+            // Seed Admin user if not exists
+            if (!dbContext.Users.Any(u => u.Username.ToLower() == "admin"))
+            {
+                dbContext.Users.Add(new TestPlatform.Domain.Entities.User
+                {
+                    FullName = "Tizim Administratori",
+                    Username = "admin",
+                    PasswordHash = AuthService.HashPassword("admin123"),
+                    Role = "Admin"
+                });
+                dbContext.SaveChanges();
+            }
         }
 
         app.UseMiddleware<ExceptionHandlingMiddleware>();
@@ -79,8 +118,10 @@ public partial class Program
         }
 
         app.UseCors("AllowAll");
+        app.UseAuthentication();
         app.UseAuthorization();
         app.MapControllers();
+
 
         // Health check endpoint (used by Docker healthcheck)
         app.MapGet("/health", () => Results.Ok(new { status = "healthy" }))

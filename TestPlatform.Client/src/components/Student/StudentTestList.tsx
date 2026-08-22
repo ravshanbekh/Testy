@@ -40,12 +40,13 @@ export const StudentTestList: React.FC = () => {
   return (
     <div className="student-test-list">
       <div style={{ textAlign: 'center', margin: '2.5rem 0' }}>
-        <h1 style={{ fontSize: '2.5rem', fontWeight: 800, background: 'linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+        <h1 style={{ fontSize: '2.5rem', fontWeight: 800, background: 'linear-gradient(135deg, var(--primary) 0%, var(--accent-purple) 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
           Bilimingizni Sinab Ko'ring 🚀
         </h1>
-        <p style={{ color: '#94a3b8', fontSize: '1.1rem', marginTop: '0.5rem' }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', marginTop: '0.5rem' }}>
           O'zingizga ma'qul bo'lgan testni tanlang va topshirishni boshlang.
         </p>
+
       </div>
 
       <div style={{ maxWidth: '500px', margin: '0 auto 2rem auto', position: 'relative' }}>
